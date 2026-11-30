@@ -11,6 +11,7 @@ public class Game1 : Game
 
     private Texture2D _pixelTexture;
     private Texture2D _bgTexture;
+    private Texture2D _obstacleTexture;
 
     // Player stats:
     private Texture2D   _playerTexture;
@@ -79,7 +80,7 @@ public class Game1 : Game
         _obstacleGap = new Rectangle(
             (int)(_screenSize.X / 2) - 128,
             (int)(_screenSize.Y / 2) - 128,
-            256,
+            64,
             256
         );
 
@@ -96,6 +97,7 @@ public class Game1 : Game
             "SpriteSheets/spritesheet-enemies-double");
         _bgTexture     = Content.Load<Texture2D>(
             "SpriteSheets/background-mountain");
+        _obstacleTexture = Content.Load<Texture2D>("SpriteSheets/log-1");
         _drumnikFont   = Content.Load<SpriteFont>(
             "Fonts/DrumnikFontDescription");
         _scoreTextOrigin = _drumnikFont.MeasureString($"Score: {_score}");
@@ -209,11 +211,11 @@ public class Game1 : Game
                 Color.White);
 
             _spriteBatch.Draw(
-                _pixelTexture,
+                _obstacleTexture,
                 _obstacleRectTop,
                 Color.IndianRed);
             _spriteBatch.Draw(
-                _pixelTexture,
+                _obstacleTexture,
                 _obstacleRectBottom,
                 Color.IndianRed);
 

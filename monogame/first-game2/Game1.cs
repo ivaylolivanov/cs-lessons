@@ -135,9 +135,9 @@ public class Game1 : Game
                 _score++;
 
                 System.Random rnd = new System.Random();
-                int randomPosition = rnd.Next(256, 780);
+                int randomPosition = rnd.Next(128, 448);
                 Point newGapPoint = new Point(
-                    _obstacleGap.Location.X,
+                    _obstaclePosition.ToPoint().X,
                     randomPosition
                 );
                 _obstaclePosition = newGapPoint.ToVector2();
@@ -152,7 +152,7 @@ public class Game1 : Game
 
             _obstacleRectBottom.Location = new Point(
                 (int)_obstaclePosition.X,
-                (int)_screenSize.Y - _obstacleGap.Location.Y);
+                _obstacleGap.Location.Y + _obstacleGap.Height);
             _obstacleRectBottom.Width =  _obstacleGap.Width;
             _obstacleRectBottom.Height = (int)_screenSize.Y
                 - _obstacleGap.Location.Y

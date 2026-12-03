@@ -14,12 +14,8 @@ public class Game1 : Game
     private Texture2D _obstacleTexture;
 
     // Player stats:
-    private Texture2D   _playerTexture;
-    private Vector2     _playerPosition;
-    private Vector2     _playerVelocity;
-    private const float _playerJumpForce = -300;
-    private Rectangle   _playerRect;
-    private Rectangle   _playerCollider;
+    private Entity    _player;
+    private Texture2D _playerTexture;
 
     // Obstacle stats:
     private Vector2   _obstaclePosition;
@@ -58,16 +54,12 @@ public class Game1 : Game
 
         _pixelTexture =
             new Texture2D(_graphics.GraphicsDevice, 1, 1);
-        _playerPosition = new Vector2(128, 256);
-        _playerVelocity = Vector2.Zero;
-        _playerRect = new Rectangle(
-            (int)_playerPosition.X,
-            (int)_playerPosition.Y,
-            80,
-            80);
-        _playerCollider = new Rectangle(
-            _playerRect.Center,
-            new Point(64, 64));
+
+        _player = new Entity(
+            new Vector2(128, 256),
+            new Point(80, 80),
+            new Point(64, 64)
+        );
 
         _obstacleSize = new Vector2(76, 128);
         _obstaclePosition = new Vector2(
@@ -116,19 +108,11 @@ public class Game1 : Game
 
         if (_isInGame)
         {
-            _playerVelocity.Y += _gravity * (float)deltaTime;
+            _player.ApplyVelocity(0, _gravity * (float)deltaTime);
             if (Keyboard.GetState().IsKeyDown(Keys.Space))
             {
-                _playerVelocity.Y = _playerJumpForce * (float)deltaTime;
+                _player.Jump((float)deltaTime);
             }
-
-            _playerPosition.Y += _playerVelocity.Y;
-            _playerRect.Location = _playerPosition.ToPoint();
-            Point playerPoint = new Point(
-                (int)(_playerPosition.X + 8),
-                (int)(_playerPosition.Y + 10)
-            );
-            _playerCollider.Location = playerPoint;
 
             _obstaclePosition.X -= _obstacleSpeed * (float)deltaTime;
             if (_obstaclePosition.X <= (-_obstacleSize.X - 27))
@@ -160,17 +144,17 @@ public class Game1 : Game
                 - _obstacleGap.Location.Y
                 - _obstacleGap.Height;
 
-            bool isPlayerColliding = _obstacleRectTop.Intersects(_playerCollider)
-                || _obstacleRectBottom.Intersects(_playerCollider);
+            bool isPlayerColliding = _obstacleRectTop.Intersects(_player.Collider)
+                || _obstacleRectBottom.Intersects(_player.Collider);
             if (isPlayerColliding)
             {
                 _isInGame = false;
             }
 
-            bool isOutOfScreen = (_playerCollider.Bottom >= _screenSize.Y)
-                || (_playerCollider.Right >= _screenSize.X)
-                || (_playerCollider.Top <= 0)
-                || (_playerCollider.Left <= 0);
+            bool isOutOfScreen = (_player.Collider.Bottom >= _screenSize.Y)
+                || (_player.Collider.Right >= _screenSize.X)
+                || (_player.Collider.Top <= 0)
+                || (_player.Collider.Left <= 0);
             if (isOutOfScreen)
                 _isInGame = false;
 
@@ -201,12 +185,12 @@ public class Game1 : Game
         {
             _spriteBatch.Draw(
                 _pixelTexture,
-                _playerCollider,
+                _player.Collider,
                 Color.White);
 
             _spriteBatch.Draw(
                 _playerTexture,
-                _playerRect,
+                _player.ViewRect,
                 new Rectangle(256, 256, 128, 128),
                 Color.White);
 

@@ -18,6 +18,7 @@ public class Game1 : Game
     private Texture2D _playerTexture;
 
     // Obstacle stats:
+    private Entity _obstacleTop;
     private Vector2   _obstaclePosition;
     private Vector2   _obstacleSize;
     private float     _obstacleSpeed = 125f;
@@ -59,6 +60,11 @@ public class Game1 : Game
             new Vector2(128, 256),
             new Point(80, 80),
             new Point(64, 64)
+        );
+        _obstacleTop = new Entity(
+            new Vector2(_screenSize.X + 76, 0),
+            new Point(76, 128),
+            new Point(42, 128)
         );
 
         _obstacleSize = new Vector2(76, 128);
@@ -114,10 +120,12 @@ public class Game1 : Game
                 _player.Jump((float)deltaTime);
             }
 
-            _obstaclePosition.X -= _obstacleSpeed * (float)deltaTime;
-            if (_obstaclePosition.X <= (-_obstacleSize.X - 27))
+            _obstacleTop.Position.X -= _obstacleSpeed * (float)deltaTime;
+            _obstacleTop.UpdateColliders();
+            if (_obstacleTop.Position.X <= (-_obstacleSize.X - 27))
             {
-                _obstaclePosition.X = _graphics.PreferredBackBufferWidth;
+                _obstacleTop.Position.X = _screenSize.X
+                    + _obstacleTop.ViewRect.X;
                 _score++;
 
                 System.Random rnd = new System.Random();
@@ -126,6 +134,9 @@ public class Game1 : Game
                     _obstaclePosition.ToPoint().X,
                     randomPosition
                 );
+                _obstacleTop.ViewRect.Height = randomPosition;
+                _obstacleTop.Collider.Height = randomPosition;
+
                 _obstaclePosition = newGapPoint.ToVector2();
                 _obstacleGap.Location = newGapPoint;
             }
@@ -144,7 +155,7 @@ public class Game1 : Game
                 - _obstacleGap.Location.Y
                 - _obstacleGap.Height;
 
-            bool isPlayerColliding = _obstacleRectTop.Intersects(_player.Collider)
+            bool isPlayerColliding = _obstacleTop.Collider.Intersects(_player.Collider)
                 || _obstacleRectBottom.Intersects(_player.Collider);
             if (isPlayerColliding)
             {
@@ -195,9 +206,14 @@ public class Game1 : Game
                 Color.White);
 
             _spriteBatch.Draw(
+                _pixelTexture,
+                _obstacleTop.Collider,
+                Color.White);
+            _spriteBatch.Draw(
                 _obstacleTexture,
-                _obstacleRectTop,
-                Color.IndianRed);
+                _obstacleTop.ViewRect,
+                Color.White);
+
             _spriteBatch.Draw(
                 _obstacleTexture,
                 _obstacleRectBottom,

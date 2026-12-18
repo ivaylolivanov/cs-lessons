@@ -40,7 +40,7 @@ public class Entity
         UpdateColliders();
     }
 
-    private void UpdateColliders()
+    public void UpdateColliders()
     {
         Position += _velocity;
         ViewRect.Location = Position.ToPoint();
